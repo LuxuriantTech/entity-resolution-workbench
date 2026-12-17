@@ -67,6 +67,19 @@
         "source_manifest": "preserved unchanged; this record documents the post-release lock amendment",
         "runtime_claim": "No product-runtime remediation is claimed."
       }
+    },
+    {
+      "amendment": "cachecontrol_security_updates",
+      "recorded_on": "2026-12-17",
+      "base_public_commit": "2c04cdc90c83c48ddb721d0764cfc3a1520c4979",
+      "amended_files": [
+        {
+          "path": "uv.lock",
+          "previous_sha256": "27835c561ce54dae1285cd89084cea2665d4c979b9fe8c7265cac1972e5f7efc",
+          "amended_sha256": "49deaadea76d1e824a6fb56c8a26d89409b173f5c41ac8b28c7f712a2bf2e137",
+          "change": "Update filelock 3.32.5 to 4.3.0 and msgpack 1.2.2 to 1.2.3 for pip-audit via CacheControl[filecache]."
+        }
+      ]
     }
   ]
 }
