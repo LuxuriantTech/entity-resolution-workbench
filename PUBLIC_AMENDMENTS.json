@@ -81,5 +81,36 @@
         }
       ]
     }
-  ]
+  ],
+  "local_revision": {
+    "base_commit": "f406a7c552eb0e77ab258facc3c38b9c364bfe11",
+    "scope": "local",
+    "date": "2026-12-26",
+    "changed_files": [
+      {
+        "path": "README.md",
+        "sha256": "6c088ccb3b6e8384a2b1f128b374219d4235f87f62bfe366133f50b15cd2a284"
+      },
+      {
+        "path": "src/entity_resolution_workbench/normalization.py",
+        "sha256": "8602e55ab61100ed107d2306fadc7d25f2dbf3e16beb46f3910a625efbafda78"
+      },
+      {
+        "path": "src/entity_resolution_workbench/web_api.py",
+        "sha256": "5c105129efa76a0d4affa33ef85589b0ffca4a087d60dfec1d73cc155f8b06ee"
+      },
+      {
+        "path": "src/entity_resolution_workbench/web_server.py",
+        "sha256": "367a45fefb794ba722c0c99c9e04b6e5e7090f081ed6d8b9fd2169c6536cfbb4"
+      },
+      {
+        "path": "tests/test_price_identity.py",
+        "sha256": "5910e0d886d563aeb83a6015685e6a72d98192808b65a711f6cc658063fd4aac"
+      },
+      {
+        "path": "tests/test_web_api.py",
+        "sha256": "7df26a25833ff0a3a130d85e516c7873d5437cf79a9fca169357cc06043906ed"
+      }
+    ]
+  }
 }

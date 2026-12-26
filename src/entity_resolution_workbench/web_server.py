@@ -94,6 +94,8 @@ class _DeadlineReader(io.BufferedIOBase):
 
 
 class _Server(ThreadingHTTPServer):
+    # Allow short loopback bursts while the accept loop dispatches request threads.
+    request_queue_size = 32
     api: WorkbenchApi
 
 
