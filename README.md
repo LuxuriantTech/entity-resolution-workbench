@@ -6,7 +6,7 @@ Compare two synthetic supplier catalogues, inspect field similarities and keep a
 
 ## Try the synthetic example
 
-Requires Python 3.12.14 and uv. The initial installation downloads locked development dependencies; the installed runtime uses the Python standard library.
+For the local browser demo, use Linux with `/proc`, Python 3.12.14 and uv. The launcher reads process details from `/proc` to identify the workbench server. The matcher runs on the Python standard library. The first setup also installs the pinned tools for testing and type checking.
 
 From this checkout:
 
@@ -27,9 +27,9 @@ Stop the server when finished:
 
 ## What this public release contains
 
-This is a clean public source snapshot of the local project, not a copy of its private Git history. Application source files and synthetic input files are unchanged from the verified local implementation. Private orchestration records, author paths, archived build-proof machinery and one-shot research runners are not distributed. Their canonical local versions and history remain preserved.
+This release is based on a public source snapshot of the local project. The local workbench now preserves existing annotations when a request is invalid and rejects malformed review submissions. [`PUBLIC_AMENDMENTS.json`](PUBLIC_AMENDMENTS.json) records the changes to the original snapshot.
 
-The tests shipped here cover the public runtime. They are a defined subset of the larger local verification suite, not a claim that every historical control is reproduced by this package. `SOURCE_MANIFEST.json` records the original copied source snapshot, and `PUBLIC_RELEASE_SCOPE.json` lists the selected runtime tests and the omitted verification categories. The later public CI amendment is recorded in `PUBLIC_AMENDMENTS.json`; the original source manifest remains unchanged.
+`SOURCE_MANIFEST.json` identifies the original snapshot. `PUBLIC_RELEASE_SCOPE.json` lists the original tests and omitted checks.
 
 The full `pytest` command also needs local Google Chrome available as `google-chrome` or `google-chrome-stable` for the narrow-render tests. The matcher and local workbench demo do not need Chrome.
 

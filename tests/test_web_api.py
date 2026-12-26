@@ -518,6 +518,35 @@ def _run_fixture(api: Any) -> tuple[str, dict[str, str], dict[str, Any]]:
     return session, mapping, result
 
 
+@pytest.mark.parametrize("query", ["page_size=101", "decision=UNKNOWN"])
+def test_invalid_rerun_preserves_manual_review(query: str) -> None:
+    api = module("web_api").WorkbenchApi(port=8765)
+    session, _, result = _run_fixture(api)
+    pair = next(pair for pair in result["pairs"] if pair["decision"] == "REVIEW")
+    pair_id = quote(pair["pair_id"], safe="")
+    status, _, reviewed = _request(
+        api, "PUT", f"/api/v1/session/reviews/{pair_id}", {"review": "SAME_ENTITY"}, session
+    )
+    assert status == 200 and reviewed["review_revision"] == 1
+
+    assert _request(api, "POST", f"/api/v1/session/run?{query}", {}, session)[0] == 422
+    status, _, current = _request(api, "GET", f"/api/v1/session/pairs/{pair_id}", None, session)
+    assert status == 200 and current == reviewed
+
+
+@pytest.mark.parametrize("review", [[], {}])
+def test_invalid_review_container_returns_input_error(review: object) -> None:
+    api = module("web_api").WorkbenchApi(port=8765)
+    session, _, result = _run_fixture(api)
+    pair = next(pair for pair in result["pairs"] if pair["decision"] == "REVIEW")
+    pair_id = quote(pair["pair_id"], safe="")
+    status, _, response = _request(
+        api, "PUT", f"/api/v1/session/reviews/{pair_id}", {"review": review}, session
+    )
+    assert status == 422 and response["error"]["code"] == "INVALID_INPUT"
+    assert _request(api, "GET", f"/api/v1/session/pairs/{pair_id}", None, session)[2] == pair
+
+
 def test_prior_result_response_is_an_immutable_snapshot_after_review() -> None:
     api = module("web_api").WorkbenchApi(port=8765)
     session, _, result = _run_fixture(api)

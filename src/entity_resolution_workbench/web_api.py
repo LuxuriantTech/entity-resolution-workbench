@@ -311,17 +311,19 @@ class WorkbenchApi:
                 raise WebInputError("run request must be empty")
             if session.mapping is None:
                 return self._error(409, "MAPPING_REQUIRED", "Map both catalogues before matching.")
-            session.pairs = resolve_catalogues(
+            pairs = resolve_catalogues(
                 mapped_rows(session.left, session.mapping["left"]),
                 mapped_rows(session.right, session.mapping["right"]),
             )
-            return 200, self._headers(), self._result_page(session, query)
+            page = self._result_page(pairs, query)
+            session.pairs = pairs
+            return 200, self._headers(), page
         if method == "GET" and path == "/api/v1/session/results":
             if session.pairs is None:
                 return self._error(
                     409, "RESULTS_REQUIRED", "Run matching before filtering results."
                 )
-            return 200, self._headers(), self._result_page(session, query)
+            return 200, self._headers(), self._result_page(session.pairs, query)
         if method == "GET" and path.startswith("/api/v1/session/pairs/"):
             pair_id = unquote(
                 path.removeprefix("/api/v1/session/pairs/"), encoding="utf-8", errors="strict"
@@ -342,13 +344,14 @@ class WorkbenchApi:
                 return self._error(
                     422, "REVIEW_ONLY", "Only ambiguous engine results can be reviewed."
                 )
-            if set(request) != {"review"} or request["review"] not in {
-                "UNREVIEWED",
-                "SAME_ENTITY",
-                "DIFFERENT_ENTITY",
-            }:
+            review = request.get("review")
+            if (
+                set(request) != {"review"}
+                or not isinstance(review, str)
+                or review not in {"UNREVIEWED", "SAME_ENTITY", "DIFFERENT_ENTITY"}
+            ):
                 raise WebInputError("review is invalid")
-            pair["human_review"] = request["review"]
+            pair["human_review"] = review
             pair["review_revision"] = int(pair["review_revision"]) + 1
             return 200, self._headers(), pair
         if method == "GET" and path == "/api/v1/session/export.csv":
@@ -383,8 +386,9 @@ class WorkbenchApi:
             for field in ("source_id", "name", "brand", "sku", "category", "price")
         }
 
-    def _result_page(self, session: _Session, query: dict[str, list[str]]) -> dict[str, object]:
-        assert session.pairs is not None
+    def _result_page(
+        self, pairs: list[dict[str, Any]], query: dict[str, list[str]]
+    ) -> dict[str, object]:
         decision = query.get("decision", [""])[0]
         if decision and decision not in {"MATCH", "REVIEW", "NO_MATCH"}:
             raise WebInputError("decision filter is invalid")
@@ -393,11 +397,11 @@ class WorkbenchApi:
             raise WebInputError("query is invalid")
         matches = [
             pair
-            for pair in session.pairs
+            for pair in pairs
             if (not decision or pair["decision"] == decision) and self._matches_query(pair, text)
         ]
         counts = {
-            value: sum(pair["decision"] == value for pair in session.pairs)
+            value: sum(pair["decision"] == value for pair in pairs)
             for value in ("MATCH", "REVIEW", "NO_MATCH")
         }
         page = self._positive_query(query, "page", 1)

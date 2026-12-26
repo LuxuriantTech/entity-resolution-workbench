@@ -64,8 +64,11 @@ def normalize_price(
 def canonical_price(value: Decimal | None) -> str | None:
     if value is None:
         return None
-    rendered = format(value.normalize(), "f")
-    return "0" if Decimal(rendered) == 0 else rendered
+    # Decimal.normalize() rounds under the caller's context before stripping zeros.
+    if value.is_zero():
+        return "0"
+    rendered = format(value, "f")
+    return rendered.rstrip("0").rstrip(".") if "." in rendered else rendered
 
 
 @dataclass(frozen=True)
